@@ -1,8 +1,9 @@
 class Solution {
 public:
 
-    // returns the min coins for the given amount
-    int minCoins(vector<int>& coins, int amount, vector<int>&memo)
+    //int res = INT_MAX;
+
+    int countCoins(vector<int>& coins, int amount, int index, vector<vector<int>>&dp)
     {
         if(amount == 0)
         {
@@ -12,30 +13,52 @@ public:
         {
             return -1;
         }
-        if(memo[amount]!=-2)
+        if(index == coins.size())
         {
-            return memo[amount];
+            return -1;
         }
-        int ans = INT_MAX;
-        for(int i = 0 ; i < coins.size() ; i++)
-        {   
-            int num = minCoins(coins, amount - coins[i], memo);
-            if(num == -1)
-            {
-                continue;
-            }
-            ans = min(ans, 1 + num);
+        if(dp[amount][index]!=INT_MAX)
+        {
+            return dp[amount][index];
         }
-        memo[amount] = ans!=INT_MAX ? ans : -1;
-        return memo[amount];
+        // either we take this denomination or not
+        int ans1 = countCoins(coins, amount - coins[index], index, dp);
+        int ans2 = countCoins(coins, amount, index+1, dp);
+
+        if(ans1!=-1)
+        {
+            ans1+=1;
+        }
+        if(ans1 == -1 && ans2 == -1)
+        {
+            dp[amount][index] = -1;
+            return -1;
+        }
+        if(ans2 == -1)
+        {
+            dp[amount][index] = min(dp[amount][index], ans1);
+            return dp[amount][index];
+        }
+        if(ans1 == -1)
+        {
+            dp[amount][index] = min(dp[amount][index], ans2);
+            return dp[amount][index];
+        }
+        dp[amount][index]= min(dp[amount][index], min(ans1, ans2));
+        return dp[amount][index];
     }
 
     int coinChange(vector<int>& coins, int amount) {
         
+        // consider all possible combination of coins and return the minimum number of coins from that
+
+        // why we need all possible combinations and not greedy?
+        // -> because greedy takes the biggest first and might need to put a lot of smaller ones later
+
+        // whereas with recursion, we can consider all possible combinations and return the min. one
         int n = coins.size();
-        vector<int>memo(amount+1, -2);
-        memo[0] = 0;
-        int ans = minCoins(coins, amount, memo);
-        return memo[amount];
+        vector<vector<int>>dp(amount+1, vector<int>(n, INT_MAX));
+        sort(coins.begin(), coins.end(), greater<int>());
+        return countCoins(coins, amount, 0, dp);
     }
 };
