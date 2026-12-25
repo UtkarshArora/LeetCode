@@ -56,9 +56,12 @@ public:
         // -> because greedy takes the biggest first and might need to put a lot of smaller ones later
 
         // whereas with recursion, we can consider all possible combinations and return the min. one
+
+
         int n = coins.size();
         vector<vector<int>>dp(amount+1, vector<int>(n, INT_MAX));
-        sort(coins.begin(), coins.end(), greater<int>());
+
+        //sort(coins.begin(), coins.end(), greater<int>());
         return countCoins(coins, amount, 0, dp);
     }
 };
