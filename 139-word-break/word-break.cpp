@@ -1,87 +1,73 @@
 class Solution {
 public:
-    bool wordBreakHelper(string s, vector<string>& wordDict, int index, vector<int>&canBreak) {
-        
-        if (index == s.size()) {
+    bool compareWord(string s, int index, string word)
+    {
+        int i = 0;
+        for(; i < word.size() && index < s.size() ; i++)
+        {
+            if(s[index] == word[i])
+            {
+                index++;
+            }
+            else
+            {
+                return false;
+            }
+        }
+        return index <= s.size() && i == word.size();
+    }
+    bool wordBreak(string s, vector<vector<string>>& wordCounts, int index, vector<int>& memo)
+    {
+        if(index == s.size())
+        {
             return true;
         }
-        if (index > s.size()) {
+        if(memo[index]!= -1)
+        {
+            return memo[index] == 0 ? false : true;
+        }
+        int ind = (int)(s[index] - 'a');
+        vector<string>words = wordCounts[ind];
+        if(words.empty())
+        {
+            memo[index] = 0;
             return false;
         }
-        if(canBreak[index] == -1){
-            return false;
-        }
-        
-        for (string s1 : wordDict) {
-
-            if (s[index] == s1[0]) {
-                int i = 0;
-                int idx = index;
-                while(i < s1.size())
-                {
-                    if(s[idx]!=s1[i])
-                    {
-                        break;
-                    }
-                    idx++;
-                    i++;
-                }
-                if(i == s1.size()){
-                    bool ans = wordBreakHelper(s, wordDict, idx, canBreak);
-                    if (ans == true) {
-                        return true;
-                    }
-                    if(ans == false)
-                    {
-                        canBreak[idx] = -1;
-                    }
+        bool ans = false;
+        for(int i = 0 ; i < words.size() ; i++)
+        {
+            string word = words[i];
+            bool cmp = compareWord(s, index, word);
+            if(cmp)
+            {
+                int len = word.size();
+                ans = ans || wordBreak(s, wordCounts, index + len, memo);
+                if(ans){
+                    memo[index] = 1;
+                    return true;
                 }
             }
         }
-        canBreak[index] = -1;
+        memo[index] = 0;
         return false;
     }
-
     bool wordBreak(string s, vector<string>& wordDict) {
+        // at every char, I check whether the start of the word and the current letter of the char is the same, and then compare the whole word, then recursively try to do this for all scenarios where this might match, then return the answer from all the possible scenarios
 
+        vector<vector<string>>wordCounts(26, vector<string>());
         int len = s.size();
-        // vector<int>canBreak(len, -2);
-        // bool ans = wordBreakHelper(s, wordDict, 0, canBreak);
-        // return ans;
-        vector<bool>canReach(len+1);
-        canReach[len] = true;
-        for(int i = len-1 ; i >=0 ; i--)
+        vector<int>memo(len, -1);
+        for(int i = 0 ; i < wordDict.size(); i++)
         {
-            for(string s1: wordDict)
-            {
-                int nextIdx = i + s1.size();
-                if(canReach[nextIdx] == true)
-                {
-                    //cout<<"i:"<<i<<", nextIdx:"<<nextIdx<<endl;
-                    int idx = i;
-                    int start = 0;
-                    while(start < s1.size())
-                    {
-                        if(s[idx] == s1[start])
-                        {
-                            start++;
-                            idx++;
-                        }
-                        else{
-                            break;
-                        }
-                    }
-                    if(start == s1.size())
-                    {
-                        canReach[i] = true;
-                    }
-                }
-                if(canReach[i] == true)
-                {
-                    break;
-                }
-            }
+            int index = (int)(wordDict[i][0] - 'a');
+            wordCounts[index].push_back(wordDict[i]);
         }
-        return canReach[0];
+        return wordBreak(s, wordCounts, 0, memo);
     }
+
+    // string s has a length of K
+    // wordDict has max word length of M, number of words are N
+    // K*M*N
+
+    // O(M*N)
 };
