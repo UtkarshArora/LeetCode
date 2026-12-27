@@ -1,1 +1,1 @@
-<h2>longest-increasing-subsequence Notes</h2><hr>[ Time taken: 37m 42s ]
+<h2>longest-increasing-subsequence Notes</h2><hr>[ Time taken: 25m 6s ]
